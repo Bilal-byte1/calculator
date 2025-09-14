@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl p-6 w-full max-w-sm">
+      <!-- Display -->
+      <div class="bg-black/20 rounded-2xl p-6 mb-6">
+        <div id="display" class="text-right text-white text-4xl font-light min-h-[3rem] flex items-center justify-end">
+          0
+        </div>
+        <div id="previous" class="text-right text-white/60 text-lg min-h-[1.5rem]">
+        </div>
+      </div>
+
+      <!-- Buttons Grid -->
+      <div class="grid grid-cols-4 gap-3">
+        <!-- Row 1 -->
+        <button onclick="clearAll()" class="col-span-2 bg-red-500/80 hover:bg-red-500 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          Clear
+        </button>
+        <button onclick="deleteLast()" class="bg-orange-500/80 hover:bg-orange-500 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          ⌫
+        </button>
+        <button onclick="appendToDisplay('/')" class="bg-blue-500/80 hover:bg-blue-500 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          ÷
+        </button>
+
+        <!-- Row 2 -->
+        <button onclick="appendToDisplay('7')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          7
+        </button>
+        <button onclick="appendToDisplay('8')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          8
+        </button>
+        <button onclick="appendToDisplay('9')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          9
+        </button>
+        <button onclick="appendToDisplay('*')" class="bg-blue-500/80 hover:bg-blue-500 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          ×
+        </button>
+
+        <!-- Row 3 -->
+        <button onclick="appendToDisplay('4')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          4
+        </button>
+        <button onclick="appendToDisplay('5')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          5
+        </button>
+        <button onclick="appendToDisplay('6')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          6
+        </button>
+        <button onclick="appendToDisplay('-')" class="bg-blue-500/80 hover:bg-blue-500 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          −
+        </button>
+
+        <!-- Row 4 -->
+        <button onclick="appendToDisplay('1')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          1
+        </button>
+        <button onclick="appendToDisplay('2')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          2
+        </button>
+        <button onclick="appendToDisplay('3')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          3
+        </button>
+        <button onclick="appendToDisplay('+')" class="bg-blue-500/80 hover:bg-blue-500 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          +
+        </button>
+
+        <!-- Row 5 -->
+        <button onclick="appendToDisplay('0')" class="col-span-2 bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          0
+        </button>
+        <button onclick="appendToDisplay('.')" class="bg-gray-600/80 hover:bg-gray-600 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          .
+        </button>
+        <button onclick="calculate()" class="bg-green-500/80 hover:bg-green-500 text-white font-semibold py-4 rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95">
+          =
+        </button>
+      </div>
+    </div>
+
+    <script>
+      let display = document.getElementById('display');
+      let previous = document.getElementById('previous');
+      let currentInput = '0';
+      let previousInput = '';
+      let operator = null;
+      let waitingForOperand = false;
+
+      function updateDisplay() {
+        display.textContent = currentInput;
+        previous.textContent = previousInput;
+      }
+
+      function appendToDisplay(value) {
+        if (waitingForOperand) {
+          currentInput = value;
+          waitingForOperand = false;
+        } else {
+          currentInput = currentInput === '0' ? value : currentInput + value;
+        }
+        updateDisplay();
+      }
+
+      function clearAll() {
+        currentInput = '0';
+        previousInput = '';
+        operator = null;
+        waitingForOperand = false;
+        updateDisplay();
+      }
+
+      function deleteLast() {
+        if (currentInput.length > 1) {
+          currentInput = currentInput.slice(0, -1);
+        } else {
+          currentInput = '0';
+        }
+        updateDisplay();
+      }
+
+      function calculate() {
+        if (operator && previousInput !== '') {
+          const prev = parseFloat(previousInput);
+          const current = parseFloat(currentInput);
+          let result;
+
+          switch (operator) {
+            case '+':
+              result = prev + current;
+              break;
+            case '-':
+              result = prev - current;
+              break;
+            case '*':
+              result = prev * current;
+              break;
+            case '/':
+              if (current === 0) {
+                alert('Cannot divide by zero!');
+                return;
+              }
+              result = prev / current;
+              break;
+            default:
+              return;
+          }
+
+          previousInput = `${previousInput} ${operator} ${currentInput} =`;
+          currentInput = result.toString();
+          operator = null;
+          waitingForOperand = true;
+          updateDisplay();
+        }
+      }
+
+      function handleOperator(nextOperator) {
+        const inputValue = parseFloat(currentInput);
+
+        if (previousInput === '') {
+          previousInput = currentInput;
+        } else if (operator) {
+          calculate();
+          previousInput = currentInput;
+        }
+
+        operator = nextOperator;
+        waitingForOperand = true;
+        updateDisplay();
+      }
+
+      // Event listeners for operator buttons
+      document.addEventListener('DOMContentLoaded', function() {
+        // Override the operator button clicks
+        const operatorButtons = document.querySelectorAll('button[onclick*="appendToDisplay"]');
+        operatorButtons.forEach(button => {
+          const onclick = button.getAttribute('onclick');
+          if (onclick.includes("'/'") || onclick.includes("'*'") || onclick.includes("'-'") || onclick.includes("'+'")) {
+            button.onclick = function() {
+              const operator = onclick.match(/'([^']+)'/)[1];
+              handleOperator(operator);
+            };
+          }
+        });
+      });
+
+      // Keyboard support
+      document.addEventListener('keydown', function(event) {
+        const key = event.key;
+        
+        if (key >= '0' && key <= '9' || key === '.') {
+          appendToDisplay(key);
+        } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+          handleOperator(key);
+        } else if (key === 'Enter' || key === '=') {
+          calculate();
+        } else if (key === 'Escape' || key === 'c' || key === 'C') {
+          clearAll();
+        } else if (key === 'Backspace') {
+          deleteLast();
+        }
+      });
+
+      // Initialize display
+      updateDisplay();
+    </script>
+  </body>
+</html>
